@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FEF6F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="مدربي الرياضي" />
+  <title>مدربي الرياضي — خطوة بخطوة</title>
+  <!-- خط عربي مريح وواضح (Tajawal) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            tajawal: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            warmBg: '#FDF9F7',
+            sage: {
+              50: '#F3F7F4',
+              100: '#E3ECE5',
+              200: '#C8DACB',
+              500: '#82A089',
+              600: '#6A8871',
+              700: '#516B57',
+            },
+            blush: {
+              50: '#FEF5F6',
+              100: '#FBE8EB',
+              200: '#F4CFD5',
+              300: '#EAB4BD',
+              500: '#D88C9A',
+              600: '#BF6F7E',
+            },
+            peach: {
+              50: '#FEF7F2',
+              100: '#FBECE2',
+              200: '#F4D7C4',
+              500: '#DCA282',
+              600: '#C48665',
+            },
+            roseGold: {
+              100: '#F6E6E2',
+              300: '#E2BDB4',
+              500: '#C9968A',
+            },
+            slateBlue: {
+              50: '#F2F5F8',
+              100: '#E3E9F0',
+              200: '#CBD6E2',
+              500: '#768EA8',
+              600: '#5D7590',
+              700: '#495D73',
+            },
+            sand: '#EFE5DF',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: linear-gradient(180deg, #FEF6F5 0%, #FDF9F7 45%, #F9F4F1 100%);
+      color: #3D3535;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .soft-shadow {
+      box-shadow: 0 10px 30px -12px rgba(201, 150, 138, 0.22);
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي -->
+  <header class="sticky top-0 z-30 bg-[#FEF6F5]/85 backdrop-blur-md border-b border-blush-100">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <button
+        type="button"
+        onclick="showView('home')"
+        class="text-right flex items-center gap-2.5 group"
+      >
+        <span class="w-10 h-10 rounded-full bg-gradient-to-br from-blush-100 to-peach-100 border border-blush-200/70 flex items-center justify-center text-lg shadow-sm">🌸</span>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-blush-600 leading-tight group-hover:text-blush-500 transition">
+            مدربي الرياضي المنزلي
+          </h1>
+          <p class="text-[11px] text-roseGold-500 font-medium">روتينكِ اللطيف • خطوة بخطوة</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="showView('calendar')"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-white border border-blush-100 text-gray-600 hover:bg-blush-50 hover:text-blush-600 transition active:scale-95 shadow-sm"
+        >
+          <span>📅</span>
+          <span>التقويم</span>
+        </button>
+        <button
+          id="periodHeaderBtn"
+          type="button"
+          onclick="toggleTodayPeriod()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-blush-50 border border-blush-200 text-blush-600 hover:bg-blush-100 transition active:scale-95 shadow-sm"
+        >
+          <span>💗</span>
+          <span class="hidden sm:inline">الدورة الشهرية</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-7">
+
+    <!-- ==================== 1. الصفحة الرئيسية ==================== -->
+    <section id="view-home" class="space-y-6 fade-in">
+
+      <!-- رسالة وضع الدورة الشهرية (تظهر عند تفعيله لليوم الحالي) -->
+      <div
+        id="homePeriodBanner"
+        class="hidden bg-gradient-to-l from-blush-50 to-white border border-blush-200 rounded-[2rem] p-5 soft-shadow"
+      >
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 shrink-0 rounded-full bg-blush-100 flex items-center justify-center text-xl">
+            💗
+          </div>
+          <div class="space-y-1 flex-1">
+            <h2 class="text-base font-extrabold text-blush-600">
+              اليوم مسجل كـ «يوم دورة شهرية / راحة تامة»
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+              لا تضغطي على نفسكِ أبداً! جسمكِ يحتاج إلى الراحة والدفء والماء، وعندما تشعرين بتحسن عودي بهدوء.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ترحيب أنثوي هادئ -->
+      <div class="text-center space-y-1 py-1">
+        <p class="text-xs font-bold text-roseGold-500 tracking-wide">أهلاً بكِ في مساحتكِ الخاصة ✨</p>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#4A3E3E]">جاهزة لجلسة لطيفة اليوم؟</h2>
+      </div>
+
+      <!-- بطاقة الإحماء السريع -->
+      <div class="bg-gradient-to-l from-white via-peach-50/70 to-blush-50/80 border border-blush-200/80 rounded-[2.2rem] p-6 sm:p-7 soft-shadow flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 shrink-0 rounded-full bg-white border border-peach-200 flex items-center justify-center text-2xl shadow-sm">
+            🌷
+          </div>
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-[#4A3E3E]">
+              الإحماء السريع
+            </h3>
+            <p class="text-xs sm:text-sm text-roseGold-500 font-medium mt-0.5">
+              دقيقتان لتجهيز الجسم بلطف قبل البدء
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="startWorkout('warmup')"
+          class="w-full sm:w-auto px-7 py-3.5 rounded-full font-extrabold text-sm bg-gradient-to-l from-blush-500 to-peach-500 text-white hover:opacity-95 shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2 shrink-0"
+        >
+          <span>ابدئي الإحماء</span>
+          <span>←</span>
+        </button>
+      </div>
+
+      <!-- خيارات حصص التمرين -->
+      <div class="space-y-3.5 pt-1">
+        <h3 class="text-sm font-bold text-roseGold-500 px-2">اختاري حصة اليوم:</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- اليوم الأول: السفلي -->
+          <button
+            type="button"
+            onclick="startWorkout('lower')"
+            class="text-right bg-white/90 border border-sage-200/80 hover:border-sage-500 rounded-[2rem] p-6 soft-shadow transition active:scale-[0.98] space-y-2.5 group"
+          >
+            <div class="flex items-center justify-between">
+              <span class="px-3.5 py-1 rounded-full text-[11px] font-bold bg-sage-50 text-sage-700 border border-sage-200/70">اليوم الأول</span>
+              <span class="w-9 h-9 rounded-full bg-sage-50 flex items-center justify-center text-lg">🌿</span>
+            </div>
+            <div class="text-base sm:text-lg font-extrabold text-[#4A3E3E]">
+              الجزء السفلي (Lower Body)
+            </div>
+            <p class="text-xs text-gray-500 leading-relaxed">
+              تركيز المؤخرة والعضلة النائمة • 4 تمارين أساسية
+            </p>
+            <div class="text-xs font-bold text-sage-600 pt-1 group-hover:translate-x-[-4px] transition-transform inline-block">بدء الحصة خطوة بخطوة ←</div>
+          </button>
+
+          <!-- اليوم الثاني: العلوي + البطن -->
+          <button
+            type="button"
+            onclick="startWorkout('upper')"
+            class="text-right bg-white/90 border border-blush-200/80 hover:border-blush-500 rounded-[2rem] p-6 soft-shadow transition active:scale-[0.98] space-y-2.5 group"
+          >
+            <div class="flex items-center justify-between">
+              <span class="px-3.5 py-1 rounded-full text-[11px] font-bold bg-blush-50 text-blush-600 border border-blush-200/70">اليوم الثاني</span>
+              <span class="w-9 h-9 rounded-full bg-blush-50 flex items-center justify-center text-lg">🦋</span>
+            </div>
+            <div class="text-base sm:text-lg font-extrabold text-[#4A3E3E]">
+              الجزء العلوي + البطن
+            </div>
+            <p class="text-xs text-gray-500 leading-relaxed">
+              شد الظهر والكتفين وتقوية عضلات البطن
+            </p>
+            <div class="text-xs font-bold text-blush-600 pt-1 group-hover:translate-x-[-4px] transition-transform inline-block">بدء الحصة خطوة بخطوة ←</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- أزرار سريعة للتقويم والدورة الشهرية -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+        <button
+          type="button"
+          onclick="showView('calendar')"
+          class="flex items-center justify-between p-4 rounded-[1.8rem] bg-white/90 border border-sand hover:bg-peach-50/50 transition soft-shadow"
+        >
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-peach-50 border border-peach-200/70 flex items-center justify-center text-lg">📅</span>
+            <div class="text-right">
+              <div class="text-sm font-extrabold text-[#4A3E3E]">التقويم (Calendrier)</div>
+              <div class="text-[11px] text-gray-500">تابعي أيام التمرين والدورة الشهرية</div>
+            </div>
+          </div>
+          <span class="text-roseGold-300">←</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="toggleTodayPeriod()"
+          id="homePeriodToggleBtn"
+          class="flex items-center justify-between p-4 rounded-[1.8rem] bg-blush-50/90 border border-blush-200/80 hover:bg-blush-100/80 transition soft-shadow"
+        >
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-white border border-blush-200/80 flex items-center justify-center text-lg">💗</span>
+            <div class="text-right">
+              <div id="homePeriodTitle" class="text-sm font-extrabold text-blush-600">تفعيل وضع الدورة الشهرية</div>
+              <div class="text-[11px] text-blush-600/80">يسجل اليوم كراحة تامة</div>
+            </div>
+          </div>
+          <span class="text-blush-300">←</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. مشغل التمرين خطوة بخطوة ==================== -->
+    <section id="view-player" class="hidden space-y-5 fade-in">
+      <div class="bg-white border border-sand rounded-3xl p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="exitWorkout()"
+            class="text-xs font-bold px-3 py-1.5 rounded-xl bg-warmBg border border-sand text-gray-600 hover:bg-sage-50 transition"
+          >
+            → خروج
+          </button>
+          <span id="playerWorkoutTitle" class="text-xs sm:text-sm font-extrabold text-sage-700 truncate"></span>
+          <span id="playerStepCounter" class="text-xs font-bold text-gray-500"></span>
+        </div>
+        <div class="w-full h-2.5 bg-warmBg rounded-full overflow-hidden border border-sand/60">
+          <div id="playerProgressBar" class="h-full bg-sage-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="exerciseStage" class="bg-white border border-sand rounded-3xl p-5 sm:p-6 shadow-sm space-y-5 text-center">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <span id="playerSetBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-sage-100 text-sage-700"></span>
+            <span id="playerTargetBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-warmBg border border-sand text-gray-600"></span>
+          </div>
+          <h2 id="playerExerciseName" class="text-xl sm:text-2xl font-extrabold text-gray-800 pt-1"></h2>
+          <p id="playerExerciseAr" class="text-xs sm:text-sm text-gray-500"></p>
+        </div>
+
+        <div class="rounded-3xl overflow-hidden border border-sand bg-warmBg">
+          <div class="aspect-video w-full flex flex-col items-center justify-center p-6 text-center space-y-3 bg-gradient-to-br from-sage-50 via-warmBg to-blush-50">
+            <div class="w-16 h-16 rounded-full bg-white shadow-sm border border-sand flex items-center justify-center text-3xl" id="playerEmoji">
+              🧘‍♀️
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-gray-700 max-w-md" id="playerShortCue"></p>
+            <a
+              id="playerYoutubeLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-blush-500 text-white hover:bg-blush-600 shadow-sm transition active:scale-95"
+            >
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+              </svg>
+              <span>مشاهدة فيديو الأداء على يوتيوب</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="text-right bg-warmBg/80 border border-sand rounded-2xl p-4">
+          <div class="text-xs font-bold text-sage-700 mb-2">طريقة الأداء:</div>
+          <ul id="playerStepsList" class="space-y-1.5 pr-4 list-disc marker:text-sage-500 text-xs sm:text-sm text-gray-600 leading-relaxed"></ul>
+        </div>
+
+        <div id="timeControlBox" class="hidden bg-sage-50 border border-sage-200 rounded-3xl p-5 space-y-3">
+          <div class="text-xs font-bold text-sage-700">مؤقت التمرين</div>
+          <div id="exerciseTimerDisplay" class="text-4xl sm:text-5xl font-extrabold text-gray-800 tabular-nums tracking-wider">00:30</div>
+          <div class="flex items-center justify-center gap-2.5 flex-wrap">
+            <button
+              type="button"
+              id="exerciseTimerToggleBtn"
+              onclick="toggleExerciseTimer()"
+              class="px-6 py-3 rounded-2xl text-sm font-extrabold bg-sage-500 text-white hover:bg-sage-600 shadow-sm transition active:scale-95"
+            >
+              تشغيل المؤقت
+            </button>
+            <button
+              type="button"
+              onclick="resetExerciseTimer()"
+              class="px-4 py-3 rounded-2xl text-sm font-bold bg-white border border-sand text-gray-600 hover:bg-gray-50 transition"
+            >
+              إعادة
+            </button>
+            <button
+              type="button"
+              onclick="completeCurrentStep()"
+              class="px-4 py-3 rounded-2xl text-sm font-bold bg-white border border-sage-200 text-sage-700 hover:bg-sage-100 transition"
+            >
+              أكملت ✓
+            </button>
+          </div>
+        </div>
+
+        <div id="repsControlBox" class="hidden">
+          <button
+            type="button"
+            onclick="completeCurrentStep()"
+            class="w-full py-4 rounded-2xl text-base font-extrabold bg-sage-500 text-white hover:bg-sage-600 shadow-sm transition active:scale-[0.98]"
+          >
+            أكملت هذه المجموعة ✓
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-2 border-t border-sand/70">
+          <button
+            type="button"
+            onclick="prevStep()"
+            id="prevStepBtn"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-warmBg border border-sand text-gray-600 hover:bg-sage-50 transition disabled:opacity-40"
+          >
+            → السابق
+          </button>
+          <button
+            type="button"
+            onclick="finishAndSaveWorkout()"
+            class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-white border border-sage-200 text-sage-700 hover:bg-sage-50 transition"
+          >
+            إنهاء وحفظ الحصة
+          </button>
+          <button
+            type="button"
+            onclick="nextStepImmediate()"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-warmBg border border-sand text-gray-600 hover:bg-sage-50 transition"
+          >
+            التالي ←
+          </button>
+        </div>
+      </div>
+
+      <div id="restStage" class="hidden bg-white border-2 border-sage-200 rounded-3xl p-8 shadow-sm text-center space-y-5 fade-in">
+        <span class="inline-block px-4 py-1.5 rounded-full text-xs font-bold bg-sage-100 text-sage-700">
+          وقت الراحة والاسترجاع 💧
+        </span>
+        <h2 class="text-xl font-extrabold text-gray-800">خذِي نفساً عميقاً وارتاحي قليلاً</h2>
+        <div id="restTimerDisplay" class="text-5xl sm:text-6xl font-extrabold text-sage-600 tabular-nums tracking-wider">01:00</div>
+        <p id="restNextHint" class="text-xs sm:text-sm text-gray-500"></p>
+
+        <div class="flex items-center justify-center gap-2.5 flex-wrap pt-2">
+          <button
+            type="button"
+            onclick="adjustRestTimer(-15)"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-warmBg border border-sand text-gray-700 hover:bg-sage-50 transition"
+          >
+            -15 ثانية
+          </button>
+          <button
+            type="button"
+            onclick="adjustRestTimer(15)"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-warmBg border border-sand text-gray-700 hover:bg-sage-50 transition"
+          >
+            +15 ثانية
+          </button>
+          <button
+            type="button"
+            onclick="skipRestAndAdvance()"
+            class="px-6 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-sage-500 text-white hover:bg-sage-600 shadow-sm transition active:scale-95"
+          >
+            تخطي الراحة ←
+          </button>
+        </div>
+      </div>
+
+      <div id="completeStage" class="hidden bg-white border-2 border-sage-200 rounded-3xl p-8 shadow-sm text-center space-y-5 fade-in">
+        <div class="text-5xl">🎉</div>
+        <h2 id="completeTitle" class="text-2xl font-extrabold text-sage-700">أحسنتِ! أتممتِ الحصة بنجاح</h2>
+        <p class="text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
+          تم حفظ هذا الإنجاز تلقائياً في تقويمكِ الشهري. تذكري شرب الماء وأخذ راحة لطيفة!
+        </p>
+        <div id="completeActions" class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. التقويم الشهري (Calendrier) ==================== -->
+    <section id="view-calendar" class="hidden space-y-5 fade-in">
+      <div class="bg-white border border-sand rounded-3xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="changeMonth(-1)"
+            class="px-3.5 py-2 rounded-xl bg-warmBg border border-sand text-sm font-bold text-gray-700 hover:bg-sage-50 transition"
+          >
+            → الشهر السابق
+          </button>
+          <h2 id="calendarMonthTitle" class="text-base sm:text-lg font-extrabold text-gray-800"></h2>
+          <button
+            type="button"
+            onclick="changeMonth(1)"
+            class="px-3.5 py-2 rounded-xl bg-warmBg border border-sand text-sm font-bold text-gray-700 hover:bg-sage-50 transition"
+          >
+            الشهر التالي ←
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-bold pt-1">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-100 text-sage-700">
+            <span>✓</span> يوم تمرين
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blush-100 text-blush-600">
+            <span>💗</span> دورة شهرية
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slateBlue-100 text-slateBlue-700">
+            <span>✓+💗</span> تمرين ودورة
+          </span>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] sm:text-xs font-bold text-gray-500 pt-2">
+          <div>السبت</div>
+          <div>الأحد</div>
+          <div>الإثنين</div>
+          <div>الثلاثاء</div>
+          <div>الأربعاء</div>
+          <div>الخميس</div>
+          <div>الجمعة</div>
+        </div>
+
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <div class="bg-white border border-sand rounded-3xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-gray-600">حماية بيانات التقويم (JSON):</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="exportLogsBackup()"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sage-50 border border-sage-200 text-sage-700 hover:bg-sage-100 transition"
+          >
+            💾 تصدير نسخة احتياطية
+          </button>
+          <label class="px-3.5 py-2 rounded-xl text-xs font-bold bg-peach-50 border border-peach-200 text-peach-600 hover:bg-peach-100 transition cursor-pointer">
+            📂 استيراد نسخة
+            <input type="file" accept=".json,application/json" onchange="importLogsBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div id="calendarDayDetails" class="bg-white border border-sand rounded-3xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <div id="selectedDateLabel" class="text-sm font-extrabold text-gray-800"></div>
+            <div id="selectedDateSummary" class="text-xs text-gray-500 mt-0.5"></div>
+          </div>
+          <button
+            type="button"
+            id="toggleSelectedPeriodBtn"
+            onclick="toggleSelectedDatePeriod()"
+            class="px-4 py-2 rounded-2xl text-xs font-bold bg-blush-50 border border-blush-200 text-blush-600 hover:bg-blush-100 transition"
+          >
+            تحديد/إلغاء دورة شهرية
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button
+            type="button"
+            onclick="addManualLogToSelected('إحماء')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-peach-50 border border-peach-200 text-peach-600 hover:bg-peach-100 transition"
+          >
+            + تسجيل إحماء
+          </button>
+          <button
+            type="button"
+            onclick="addManualLogToSelected('الجزء السفلي (Lower Body)')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sage-50 border border-sage-200 text-sage-700 hover:bg-sage-100 transition"
+          >
+            + تسجيل جزء سفلي
+          </button>
+          <button
+            type="button"
+            onclick="addManualLogToSelected('الجزء العلوي + البطن')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blush-50 border border-blush-200 text-blush-600 hover:bg-blush-100 transition"
+          >
+            + تسجيل علوي + بطن
+          </button>
+          <button
+            type="button"
+            onclick="clearWorkoutsOnSelected()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-warmBg border border-sand text-gray-500 hover:bg-gray-100 transition"
+          >
+            مسح تمارين اليوم
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const WORKOUTS = {
+      warmup: {
+        id: 'warmup',
+        title: 'الإحماء اللازم (Warm-up)',
+        shortTitle: 'الإحماء',
+        restAfter: 20,
+        exercises: [
+          {
+            id: 'march-arms',
+            name: 'March in Place + Arm Circles',
+            nameAr: 'مشي خفيف في المكان مع دوائر الذراعين',
+            target: 'تنشيط الدورة الدموية',
+            emoji: '🚶‍♀️',
+            mode: 'time',
+            seconds: 45,
+            restAfter: 15,
+            shortCue: 'حركة خفيفة بدون قفز لتدفئة المفاصل',
+            youtubeQuery: 'march in place arm circles warmup',
+            steps: [
+              'قفي باستقامة وارفعي ركبتيكِ بالتناوب بارتفاع مريح.',
+              'ارسمي دوائر صغيرة للخلف وللأمام بكتفيكِ وذراعيكِ.'
+            ]
+          },
+          {
+            id: 'hip-circles',
+            name: 'Hip Circles & Pelvic Tilts',
+            nameAr: 'دوران الحوض وإمالة الحوض بلطف',
+            target: 'تهيئة المؤخرة والعضلة النائمة',
+            emoji: '🌀',
+            mode: 'time',
+            seconds: 45,
+            restAfter: 15,
+            shortCue: 'فكّي تيبّس الورك وأسفل الظهر بهدوء',
+            youtubeQuery: 'hip circles warmup mobility',
+            steps: [
+              'ضعي يديكِ على خصركِ وحرّكي الحوض في دوائر واسعة وبطيئة.',
+              'بدّلي الاتجاه بعد منتصف الوقت مع تنفس هادئ.'
+            ]
+          },
+          {
+            id: 'cat-cow',
+            name: 'Cat-Cow Stretch',
+            nameAr: 'إطالة القطة والبقرة',
+            target: 'مرونة العمود الفقري والبطن',
+            emoji: '🐱',
+            mode: 'time',
+            seconds: 40,
+            restAfter: 0,
+            shortCue: 'تنفسي بعمق وحرّكي ظهركِ بسلاسة',
+            youtubeQuery: 'cat cow stretch warmup',
+            steps: [
+              'ارتكزي على اليدين والركبتين (أو على البنك).',
+              'قوّسي ظهركِ للأعلى مع الزفير، ثم أنزلي البطن برفق مع الشهيق.'
+            ]
+          }
+        ]
+      },
+      lower: {
+        id: 'lower',
+        title: 'اليوم الأول: الجزء السفلي (Lower Body)',
+        shortTitle: 'الجزء السفلي (Lower Body)',
+        restAfter: 60,
+        exercises: [
+          {
+            id: 'goblet-squat',
+            name: 'Goblet Squat',
+            nameAr: 'قرفصاء الكأس بالدمبل',
+            target: 'المؤخرة والفخذ الأمامي',
+            emoji: '🏋️‍♀️',
+            mode: 'reps',
+            sets: 2,
+            repsText: '10–12 تكرار',
+            restAfter: 60,
+            shortCue: 'امسكي دمبلاً خفيفاً (2–5 كغ) أمام الصدر',
+            youtubeQuery: 'goblet squat dumbbell form',
+            steps: [
+              'باعدي بين قدميكِ بعرض الكتفين مع توجيه أصابع القدم للخارج قليلاً.',
+              'انزلي للخلف والأسفل مع إبقاء الصدر مرفوعاً والركبتين باتجاه القدمين.',
+              'ادفعي بكعبيكِ للصعود وعصري المؤخرة في الأعلى.'
+            ]
+          },
+          {
+            id: 'hip-thrust',
+            name: 'Hip Thrust',
+            nameAr: 'رفع الحوض على البنك',
+            target: 'التركيز الأساسي على المؤخرة',
+            emoji: '🍑',
+            mode: 'reps',
+            sets: 3,
+            repsText: '10–12 تكرار',
+            restAfter: 75,
+            shortCue: 'استندي بلوحي الكتف على البنك وثبّتي ثانية في الأعلى',
+            youtubeQuery: 'bench hip thrust dumbbell form',
+            steps: [
+              'اجلسي أمام البنك ثم أسندي أعلى ظهركِ عليه مع ثني الركبتين.',
+              'ضعي دمبلاً خفيفاً على الحوض (أو بوزن الجسم في البداية).',
+              'ارفعي الحوض حتى يصبح موازياً للأرض دون تقويس مفرط للأسفل.'
+            ]
+          },
+          {
+            id: 'bulgarian-split-squat',
+            name: 'Bulgarian Split Squat',
+            nameAr: 'القرفصاء البلغارية على البنك',
+            target: 'المؤخرة والجزء الخلفي',
+            emoji: '🦵',
+            mode: 'reps',
+            sets: 2,
+            repsText: '8–10 تكرار لكل رجل',
+            restAfter: 75,
+            shortCue: 'القدم الخلفية على البنك كما في الصورة المرجعية',
+            youtubeQuery: 'bulgarian split squat form',
+            steps: [
+              'ضعي مشط القدم الخلفية على البنك وباعدي القدم الأمامية للأمام.',
+              'انزلي عمودياً مع ميل خفيف جداً للأمام لزيادة تفعيل المؤخرة.',
+              'أنهي مجموعات الرجل اليمنى ثم انتقلي لليسرى.'
+            ]
+          },
+          {
+            id: 'side-lying-abduction',
+            name: 'Side-Lying Hip Abduction',
+            nameAr: 'رفع الساق الجانبي للاستلقاء',
+            target: 'العضلة النائمة وجانب المؤخرة',
+            emoji: '✨',
+            mode: 'reps',
+            sets: 2,
+            repsText: '15 تكرار لكل رجل',
+            restAfter: 45,
+            shortCue: 'حركة مضبوطة بدون لف الحوض للخلف',
+            youtubeQuery: 'side lying hip abduction exercise',
+            steps: [
+              'استلقي على جانبكِ مع شد البطن واستقامة الجسم.',
+              'ارفعي الساق العلوية للأعلى مع إبقاء مشط القدم موجهاً للأمام أو للأسفل قليلاً.',
+              'أنزليها ببطء ثم بدّلي للجهة الأخرى.'
+            ]
+          }
+        ]
+      },
+      upper: {
+        id: 'upper',
+        title: 'اليوم الثاني: الجزء العلوي + البطن',
+        shortTitle: 'الجزء العلوي + البطن',
+        restAfter: 60,
+        exercises: [
+          {
+            id: 'bench-row',
+            name: 'Single-Arm Dumbbell Row',
+            nameAr: 'تجديف بذراع واحدة على البنك',
+            target: 'الظهر والوضعية',
+            emoji: '💪',
+            mode: 'reps',
+            sets: 3,
+            repsText: '10–12 تكرار لكل ذراع',
+            restAfter: 60,
+            shortCue: 'استندي بيد وركبة على البنك واسحبي نحو الخصر',
+            youtubeQuery: 'single arm dumbbell row bench',
+            steps: [
+              'حافظي على استقامة الظهر وشدّي عضلات البطن.',
+              'اسحبي الدمبل نحو جانب الخصر مع تقريب لوح الكتف.'
+            ]
+          },
+          {
+            id: 'shoulder-press',
+            name: 'Dumbbell Shoulder Press',
+            nameAr: 'ضغط الكتف بالدمبل',
+            target: 'الكتفين والذراعين',
+            emoji: '🙆‍♀️',
+            mode: 'reps',
+            sets: 2,
+            repsText: '10–12 تكرار',
+            restAfter: 60,
+            shortCue: 'استخدمي الزوج الأخف (2–2.5 كغ) بثبات',
+            youtubeQuery: 'dumbbell shoulder press form',
+            steps: [
+              'اجلسي على البنك بظهر مستقيم والدمبلز بمحاذاة الكتفين.',
+              'ارفعي الذراعين للأعلى دون قفل المرفقين بقوة، ثم أنزليهما ببطء.'
+            ]
+          },
+          {
+            id: 'plank',
+            name: 'Forearm Plank',
+            nameAr: 'بلانك على الساعدين',
+            target: 'البطن والجزع',
+            emoji: '🧘‍♀️',
+            mode: 'time',
+            seconds: 25,
+            restAfter: 45,
+            shortCue: 'يمكن وضع اليدين على البنك لتخفيف الصعوبة',
+            youtubeQuery: 'forearm plank proper form',
+            steps: [
+              'ثبّتي الساعدين تحت الكتفين وشدّي البطن والمؤخرة.',
+              'حافظي على خط مستقيم من الرأس للكعبين وتنفسي بهدوء.'
+            ]
+          },
+          {
+            id: 'reverse-crunch',
+            name: 'Reverse Crunch',
+            nameAr: 'كرانش عكسي لأسفل البطن',
+            target: 'أسفل البطن',
+            emoji: '🌸',
+            mode: 'reps',
+            sets: 2,
+            repsText: '8–10 تكرار',
+            restAfter: 0,
+            shortCue: 'ارفعي الحوض قليلاً دون دفع بالرجلين أو شد الرقبة',
+            youtubeQuery: 'reverse crunch ab exercise',
+            steps: [
+              'استلقي على الظهر وضعي اليدين بجانبكِ.',
+              'قرّبي الركبتين نحو الصدر وارفعي الحوض بضعة سنتيمترات ببطء.'
+            ]
+          }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'rashiqa_step_workout_logs_v1';
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLogs(logs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    function formatDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTodayKey() {
+      return formatDateKey(new Date());
+    }
+
+    let logs = loadLogs();
+    let currentView = 'home';
+
+    let playerState = {
+      workoutId: null,
+      steps: [],
+      stepIndex: 0,
+      exerciseTimerSec: 0,
+      exerciseTimerRunning: false,
+      exerciseInterval: null,
+      restTimerSec: 0,
+      restInterval: null,
+      nextStepIndexAfterRest: 0,
+      nextHintAfterRest: ''
+    };
+
+    let calendarState = {
+      year: new Date().getFullYear(),
+      month: new Date().getMonth(),
+      selectedDate: getTodayKey()
+    };
+
+    function playGentleBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch {}
+    }
+
+    function formatMMSS(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec));
+      const m = String(Math.floor(safe / 60)).padStart(2, '0');
+      const s = String(safe % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function clearAllTimers() {
+      if (playerState.exerciseInterval) {
+        clearInterval(playerState.exerciseInterval);
+        playerState.exerciseInterval = null;
+      }
+      if (playerState.restInterval) {
+        clearInterval(playerState.restInterval);
+        playerState.restInterval = null;
+      }
+      playerState.exerciseTimerRunning = false;
+    }
+
+    function showView(viewName) {
+      clearAllTimers();
+      currentView = viewName;
+
+      document.getElementById('view-home').classList.toggle('hidden', viewName !== 'home');
+      document.getElementById('view-player').classList.toggle('hidden', viewName !== 'player');
+      document.getElementById('view-calendar').classList.toggle('hidden', viewName !== 'calendar');
+
+      if (viewName === 'home') {
+        syncPeriodUI();
+      } else if (viewName === 'calendar') {
+        renderCalendar();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncPeriodUI() {
+      const today = getTodayKey();
+      const isPeriodToday = Boolean(logs[today] && logs[today].period);
+
+      const banner = document.getElementById('homePeriodBanner');
+      const headerBtn = document.getElementById('periodHeaderBtn');
+      const homeTitle = document.getElementById('homePeriodTitle');
+
+      banner.classList.toggle('hidden', !isPeriodToday);
+
+      if (isPeriodToday) {
+        headerBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-blush-500 text-white border border-blush-500 shadow-sm transition active:scale-95';
+        homeTitle.textContent = 'إلغاء وضع الدورة لليوم';
+      } else {
+        headerBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-blush-50 border border-blush-200 text-blush-600 hover:bg-blush-100 transition active:scale-95 shadow-sm';
+        homeTitle.textContent = 'تفعيل وضع الدورة الشهرية';
+      }
+    }
+
+    function toggleTodayPeriod() {
+      const today = getTodayKey();
+      if (!logs[today]) logs[today] = { workouts: [], period: false };
+      logs[today].period = !logs[today].period;
+      saveLogs(logs);
+      syncPeriodUI();
+      if (currentView === 'calendar') renderCalendar();
+    }
+
+    function buildStepsFromWorkout(workout) {
+      const steps = [];
+      workout.exercises.forEach((ex, exIdx) => {
+        if (ex.mode === 'time') {
+          steps.push({
+            exercise: ex,
+            exerciseIndex: exIdx,
+            setNumber: 1,
+            totalSets: 1,
+            badgeText: `وقت: ${ex.seconds} ثانية`,
+            restAfter: ex.restAfter || 0
+          });
+        } else {
+          const totalSets = ex.sets || 1;
+          for (let s = 1; s <= totalSets; s++) {
+            const isLastSet = s === totalSets;
+            steps.push({
+              exercise: ex,
+              exerciseIndex: exIdx,
+              setNumber: s,
+              totalSets,
+              badgeText: `المجموعة ${s} من ${totalSets} • ${ex.repsText}`,
+              restAfter: isLastSet ? (ex.restAfter || 0) : (ex.restAfter || 60)
+            });
+          }
+        }
+      });
+      return steps;
+    }
+
+    function startWorkout(workoutId) {
+      const workout = WORKOUTS[workoutId];
+      if (!workout) return;
+
+      clearAllTimers();
+      playerState.workoutId = workoutId;
+      playerState.steps = buildStepsFromWorkout(workout);
+      playerState.stepIndex = 0;
+
+      document.getElementById('playerWorkoutTitle').textContent = workout.title;
+      document.getElementById('completeStage').classList.add('hidden');
+      document.getElementById('restStage').classList.add('hidden');
+      document.getElementById('exerciseStage').classList.remove('hidden');
+
+      showView('player');
+      renderCurrentStep();
+    }
+
+    function exitWorkout() {
+      clearAllTimers();
+      showView('home');
+    }
+
+    function renderCurrentStep() {
+      clearAllTimers();
+      document.getElementById('restStage').classList.add('hidden');
+      document.getElementById('completeStage').classList.add('hidden');
+      document.getElementById('exerciseStage').classList.remove('hidden');
+
+      const workout = WORKOUTS[playerState.workoutId];
+      const step = playerState.steps[playerState.stepIndex];
+      const ex = step.exercise;
+      const total = playerState.steps.length;
+
+      document.getElementById('playerStepCounter').textContent = `خطوة ${playerState.stepIndex + 1} / ${total}`;
+      const pct = Math.round((playerState.stepIndex / total) * 100);
+      document.getElementById('playerProgressBar').style.width = `${pct}%`;
+
+      document.getElementById('playerSetBadge').textContent = step.badgeText;
+      document.getElementById('playerTargetBadge').textContent = ex.target;
+      document.getElementById('playerExerciseName').textContent = ex.name;
+      document.getElementById('playerExerciseAr').textContent = ex.nameAr;
+      document.getElementById('playerEmoji').textContent = ex.emoji;
+      document.getElementById('playerShortCue').textContent = ex.shortCue;
+
+      const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(ex.youtubeQuery)}`;
+      document.getElementById('playerYoutubeLink').href = ytUrl;
+
+      const stepsList = document.getElementById('playerStepsList');
+      stepsList.innerHTML = ex.steps.map(s => `<li>${s}</li>`).join('');
+
+      const timeBox = document.getElementById('timeControlBox');
+      const repsBox = document.getElementById('repsControlBox');
+
+      if (ex.mode === 'time') {
+        timeBox.classList.remove('hidden');
+        repsBox.classList.add('hidden');
+        playerState.exerciseTimerSec = ex.seconds;
+        document.getElementById('exerciseTimerDisplay').textContent = formatMMSS(playerState.exerciseTimerSec);
+        document.getElementById('exerciseTimerToggleBtn').textContent = 'تشغيل المؤقت';
+      } else {
+        timeBox.classList.add('hidden');
+        repsBox.classList.remove('hidden');
+      }
+
+      document.getElementById('prevStepBtn').disabled = playerState.stepIndex === 0;
+      void workout;
+    }
+
+    function toggleExerciseTimer() {
+      const btn = document.getElementById('exerciseTimerToggleBtn');
+      if (playerState.exerciseTimerRunning) {
+        clearInterval(playerState.exerciseInterval);
+        playerState.exerciseInterval = null;
+        playerState.exerciseTimerRunning = false;
+        btn.textContent = 'استئناف';
+        return;
+      }
+
+      playerState.exerciseTimerRunning = true;
+      btn.textContent = 'إيقاف مؤقت';
+
+      playerState.exerciseInterval = setInterval(() => {
+        playerState.exerciseTimerSec -= 1;
+        document.getElementById('exerciseTimerDisplay').textContent = formatMMSS(playerState.exerciseTimerSec);
+        if (playerState.exerciseTimerSec <= 0) {
+          clearInterval(playerState.exerciseInterval);
+          playerState.exerciseInterval = null;
+          playerState.exerciseTimerRunning = false;
+          playGentleBeep();
+          completeCurrentStep();
+        }
+      }, 1000);
+    }
+
+    function resetExerciseTimer() {
+      clearAllTimers();
+      const step = playerState.steps[playerState.stepIndex];
+      playerState.exerciseTimerSec = step.exercise.seconds || 30;
+      document.getElementById('exerciseTimerDisplay').textContent = formatMMSS(playerState.exerciseTimerSec);
+      document.getElementById('exerciseTimerToggleBtn').textContent = 'تشغيل المؤقت';
+    }
+
+    function completeCurrentStep() {
+      clearAllTimers();
+      const currentStep = playerState.steps[playerState.stepIndex];
+      const nextIndex = playerState.stepIndex + 1;
+
+      if (nextIndex >= playerState.steps.length) {
+        finishAndSaveWorkout();
+        return;
+      }
+
+      const nextStep = playerState.steps[nextIndex];
+      const restSec = currentStep.restAfter || 0;
+
+      if (restSec > 0) {
+        startRestScreen(restSec, nextIndex, `التالي: ${nextStep.exercise.nameAr} (${nextStep.badgeText})`);
+      } else {
+        playerState.stepIndex = nextIndex;
+        renderCurrentStep();
+      }
+    }
+
+    function startRestScreen(seconds, nextIndex, hintText) {
+      clearAllTimers();
+      playerState.restTimerSec = seconds;
+      playerState.nextStepIndexAfterRest = nextIndex;
+      playerState.nextHintAfterRest = hintText;
+
+      document.getElementById('exerciseStage').classList.add('hidden');
+      document.getElementById('completeStage').classList.add('hidden');
+      document.getElementById('restStage').classList.remove('hidden');
+
+      document.getElementById('restTimerDisplay').textContent = formatMMSS(playerState.restTimerSec);
+      document.getElementById('restNextHint').textContent = hintText;
+
+      playerState.restInterval = setInterval(() => {
+        playerState.restTimerSec -= 1;
+        document.getElementById('restTimerDisplay').textContent = formatMMSS(playerState.restTimerSec);
+        if (playerState.restTimerSec <= 0) {
+          playGentleBeep();
+          skipRestAndAdvance();
+        }
+      }, 1000);
+    }
+
+    function adjustRestTimer(delta) {
+      playerState.restTimerSec = Math.max(5, playerState.restTimerSec + delta);
+      document.getElementById('restTimerDisplay').textContent = formatMMSS(playerState.restTimerSec);
+    }
+
+    function skipRestAndAdvance() {
+      clearAllTimers();
+      playerState.stepIndex = playerState.nextStepIndexAfterRest;
+      renderCurrentStep();
+    }
+
+    function prevStep() {
+      if (playerState.stepIndex > 0) {
+        clearAllTimers();
+        playerState.stepIndex -= 1;
+        renderCurrentStep();
+      }
+    }
+
+    function nextStepImmediate() {
+      clearAllTimers();
+      if (playerState.stepIndex + 1 < playerState.steps.length) {
+        playerState.stepIndex += 1;
+        renderCurrentStep();
+      } else {
+        finishAndSaveWorkout();
+      }
+    }
+
+    function finishAndSaveWorkout() {
+      clearAllTimers();
+      const workout = WORKOUTS[playerState.workoutId];
+      const today = getTodayKey();
+
+      if (!logs[today]) logs[today] = { workouts: [], period: false };
+      if (!logs[today].workouts.includes(workout.shortTitle)) {
+        logs[today].workouts.push(workout.shortTitle);
+      }
+      saveLogs(logs);
+      playGentleBeep();
+
+      document.getElementById('playerProgressBar').style.width = '100%';
+      document.getElementById('exerciseStage').classList.add('hidden');
+      document.getElementById('restStage').classList.add('hidden');
+      document.getElementById('completeStage').classList.remove('hidden');
+
+      document.getElementById('completeTitle').textContent = `أحسنتِ! أتممتِ ${workout.shortTitle}`;
+
+      const actionsEl = document.getElementById('completeActions');
+      if (playerState.workoutId === 'warmup') {
+        actionsEl.innerHTML = `
+          <button type="button" onclick="startWorkout('lower')" class="px-5 py-3 rounded-2xl text-sm font-extrabold bg-sage-500 text-white hover:bg-sage-600 transition">
+            ابدئي اليوم الأول (الجزء السفلي) ←
+          </button>
+          <button type="button" onclick="showView('home')" class="px-5 py-3 rounded-2xl text-sm font-bold bg-warmBg border border-sand text-gray-700 hover:bg-gray-50 transition">
+            العودة للرئيسية
+          </button>
+        `;
+      } else {
+        actionsEl.innerHTML = `
+          <button type="button" onclick="showView('calendar')" class="px-5 py-3 rounded-2xl text-sm font-extrabold bg-sage-500 text-white hover:bg-sage-600 transition">
+            عرض التقويم 📅
+          </button>
+          <button type="button" onclick="showView('home')" class="px-5 py-3 rounded-2xl text-sm font-bold bg-warmBg border border-sand text-gray-700 hover:bg-gray-50 transition">
+            العودة للرئيسية
+          </button>
+        `;
+      }
+    }
+
+    const ARABIC_MONTHS = [
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+    ];
+
+    function changeMonth(delta) {
+      let m = calendarState.month + delta;
+      let y = calendarState.year;
+      if (m < 0) { m = 11; y -= 1; }
+      if (m > 11) { m = 0; y += 1; }
+      calendarState.month = m;
+      calendarState.year = y;
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const { year, month } = calendarState;
+      document.getElementById('calendarMonthTitle').textContent = `${ARABIC_MONTHS[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1);
+      const startOffset = (firstDay.getDay() + 1) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayKey = getTodayKey();
+
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < startOffset; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'h-14 sm:h-16 rounded-2xl bg-warmBg/40';
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateObj = new Date(year, month, day);
+        const key = formatDateKey(dateObj);
+        const entry = logs[key] || { workouts: [], period: false };
+        const hasWorkout = entry.workouts && entry.workouts.length > 0;
+        const isPeriod = Boolean(entry.period);
+        const isSelected = key === calendarState.selectedDate;
+        const isToday = key === todayKey;
+
+        let cellClasses = 'bg-warmBg/70 border-sand text-gray-700 hover:border-sage-500';
+        let badge = '';
+
+        if (hasWorkout && isPeriod) {
+          cellClasses = 'bg-slateBlue-100 border-slateBlue-500 text-slateBlue-700';
+          badge = '✓💗';
+        } else if (isPeriod) {
+          cellClasses = 'bg-blush-100 border-blush-500 text-blush-600';
+          badge = '💗';
+        } else if (hasWorkout) {
+          cellClasses = 'bg-sage-100 border-sage-500 text-sage-700';
+          badge = '✓';
+        }
+
+        const ringClass = isSelected ? 'ring-2 ring-sage-600 ring-offset-1' : (isToday ? 'ring-1 ring-gray-400' : '');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          calendarState.selectedDate = key;
+          renderCalendar();
+        };
+        btn.className = `h-14 sm:h-16 rounded-2xl border p-1.5 flex flex-col items-center justify-between transition ${cellClasses} ${ringClass}`;
+        btn.innerHTML = `
+          <span class="text-xs sm:text-sm font-extrabold">${day}</span>
+          <span class="text-[11px] leading-none font-bold">${badge}</span>
+        `;
+        grid.appendChild(btn);
+      }
+
+      renderSelectedDateDetails();
+    }
+
+    function renderSelectedDateDetails() {
+      const key = calendarState.selectedDate;
+      const entry = logs[key] || { workouts: [], period: false };
+
+      document.getElementById('selectedDateLabel').textContent = `تفاصيل يوم: ${key}`;
+
+      const parts = [];
+      if (entry.period) parts.push('دورة شهرية / راحة 💗');
+      if (entry.workouts && entry.workouts.length > 0) {
+        parts.push(`تمرنتِ: ${entry.workouts.join('، ')}`);
+      }
+      if (parts.length === 0) parts.push('لا يوجد نشاط مسجل في هذا اليوم.');
+
+      document.getElementById('selectedDateSummary').textContent = parts.join(' • ');
+      document.getElementById('toggleSelectedPeriodBtn').textContent = entry.period
+        ? 'إلغاء تحديد الدورة الشهرية'
+        : 'تحديد كدورة شهرية';
+    }
+
+    function toggleSelectedDatePeriod() {
+      const key = calendarState.selectedDate;
+      if (!logs[key]) logs[key] = { workouts: [], period: false };
+      logs[key].period = !logs[key].period;
+      saveLogs(logs);
+      syncPeriodUI();
+      renderCalendar();
+    }
+
+    function addManualLogToSelected(label) {
+      const key = calendarState.selectedDate;
+      if (!logs[key]) logs[key] = { workouts: [], period: false };
+      if (!logs[key].workouts.includes(label)) {
+        logs[key].workouts.push(label);
+      }
+      saveLogs(logs);
+      renderCalendar();
+    }
+
+    function clearWorkoutsOnSelected() {
+      const key = calendarState.selectedDate;
+      if (!logs[key]) return;
+      logs[key].workouts = [];
+      saveLogs(logs);
+      renderCalendar();
+    }
+
+    function exportLogsBackup() {
+      try {
+        const payload = {
+          app: 'madribi-alriyadi',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          logs
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `madribi-alriyadi-backup-${getTodayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch {
+        alert('تعذر تصدير النسخة الاحتياطية على هذا الجهاز.');
+      }
+    }
+
+    function importLogsBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const incomingLogs = parsed && typeof parsed.logs === 'object' ? parsed.logs : parsed;
+          if (!incomingLogs || typeof incomingLogs !== 'object') {
+            throw new Error('Invalid backup');
+          }
+          logs = { ...logs, ...incomingLogs };
+          saveLogs(logs);
+          syncPeriodUI();
+          renderCalendar();
+          alert('تم استيراد النسخة الاحتياطية وحفظها بنجاح!');
+        } catch {
+          alert('الملف غير صالح للاستيراد. تأكدي من اختيار ملف JSON صحيح.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    syncPeriodUI();
+  </script>
+</body>
+</html>
